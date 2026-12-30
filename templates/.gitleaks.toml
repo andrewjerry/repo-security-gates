@@ -1,0 +1,16 @@
+# Gitleaks configuration template — backs up .gitignore with active secret scanning.
+# Use the same config in pre-commit hooks and CI so local and server-side checks match.
+
+title = "repo-security-gates gitleaks template"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+  description = "Template files holding placeholder references (never real secret material)"
+  paths = [
+    '''\.env\.example$''',
+    '''secrets\.env\.template$''',
+  ]
+  # Add narrow, path-scoped regex allowlists only for confirmed public-by-design values
+  # (for example, Ed25519 public keys). Avoid global allowlists.

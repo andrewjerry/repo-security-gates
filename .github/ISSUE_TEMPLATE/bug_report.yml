@@ -1,0 +1,25 @@
+name: Bug report
+description: Report a defect in repo-security-gates
+labels: [bug]
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Minimal command, config, or snippet that reproduces the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected vs actual behavior
+      description: What you expected to happen and what actually happened.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Runtime and OS version
+      placeholder: e.g. Node 22.14.0, macOS 15 / Ubuntu 24.04
+    validations:
+      required: true

@@ -1,0 +1,37 @@
+name: Repo Security Gates
+description: >
+  Runs zero-dependency governance-as-code checks (GitHub Actions workflow
+  governance, dependency CVE floors, provider security baselines, or Chrome
+  MV3 extension archive verification).
+
+inputs:
+  command:
+    description: "Gate subcommand: github-governance | dependency-floors | provider-baseline | extension-archive"
+    required: true
+  args:
+    description: "Space-separated CLI flags passed to repo-security-gates (e.g. '--workflows-dir .github/workflows')"
+    required: false
+    default: ""
+  node-version:
+    description: "Node.js version to install"
+    required: false
+    default: "22"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: ${{ inputs.node-version }}
+        package-manager-cache: false
+
+    - name: Run repo-security-gates
+      shell: bash
+      env:
+        GATE_COMMAND: ${{ inputs.command }}
+        GATE_ARGS: ${{ inputs.args }}
+      run: |
+        set -euo pipefail
+        read -r -a parsed_args <<< "${GATE_ARGS}"
+        node "${{ github.action_path }}/src/cli.mjs" "${GATE_COMMAND}" "${parsed_args[@]}"

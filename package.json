@@ -1,0 +1,52 @@
+{
+  "name": "repo-security-gates",
+  "version": "0.0.0",
+  "description": "Zero-dependency governance-as-code CLI and GitHub Action for workflow permissions, lockfile CVE floors, provider baselines, and Chrome MV3 archives.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "bin": {
+    "repo-security-gates": "./src/cli.mjs"
+  },
+  "files": [
+    "src/",
+    "actions/",
+    "templates/",
+    "action.yml",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "lint": "node --check src/index.mjs src/cli.mjs src/yaml.mjs src/github-governance.mjs src/dependency-floors.mjs src/provider-baseline.mjs src/extension-archive.mjs examples/quickstart.mjs",
+    "test": "node --test test/*.test.mjs",
+    "quickstart": "node examples/quickstart.mjs",
+    "verify:self": "node ./src/cli.mjs github-governance --workflows-dir .github/workflows --config .github/governance-exceptions.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andrewjerry/repo-security-gates.git"
+  },
+  "homepage": "https://github.com/andrewjerry/repo-security-gates#readme",
+  "bugs": {
+    "url": "https://github.com/andrewjerry/repo-security-gates/issues"
+  },
+  "keywords": [
+    "security",
+    "governance",
+    "github-actions",
+    "lockfile",
+    "cve",
+    "mv3",
+    "chrome-extension",
+    "sbom",
+    "ci-cd"
+  ],
+  "author": "Andrew Jerry"
+}

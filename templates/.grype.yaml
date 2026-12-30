@@ -1,0 +1,12 @@
+# Grype vulnerability scanner template
+# https://github.com/anchore/grype#specifying-matches-to-ignore
+#
+# Prefer patching or upgrading base images over adding ignore entries.
+# Document the owner, upstream status, and review date for every exception.
+
+ignore: []
+  # Example — remove or replace with reviewed, time-boxed entries:
+  # - vulnerability: CVE-2026-00000
+  #   fix-state: wont-fix
+  #   package:
+  #     name: example-package

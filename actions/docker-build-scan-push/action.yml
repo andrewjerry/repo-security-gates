@@ -1,0 +1,100 @@
+name: Build, Scan & Push Docker Image
+description: >
+  Builds a container image with Buildx, generates a CycloneDX SBOM, scans the
+  SBOM for vulnerabilities with Grype, and optionally pushes the image to a
+  configured registry. Callers must configure registry auth before use.
+
+inputs:
+  image-name:
+    description: "Local tag name for the image (e.g. api-service)."
+    required: true
+  dockerfile:
+    description: "Path to the Dockerfile relative to the repository root."
+    required: true
+  context:
+    description: "Docker build context directory relative to the repository root."
+    required: false
+    default: "."
+  registry-repo:
+    description: "Container registry repository base URL (e.g. ghcr.io/example-org)."
+    required: false
+    default: ""
+  push:
+    description: "Set to 'true' to push the image after scanning passes."
+    required: false
+    default: "false"
+  severity-cutoff:
+    description: "Minimum Grype severity that fails the scan (low, medium, high, critical)."
+    required: false
+    default: "high"
+  fail-build:
+    description: "Whether vulnerability findings at or above severity-cutoff fail the step."
+    required: false
+    default: "true"
+  output-format:
+    description: "Grype report output format (sarif, json, table)."
+    required: false
+    default: "sarif"
+
+outputs:
+  digest:
+    description: "SHA256 digest of the pushed image (empty when push is false)."
+    value: ${{ steps.push.outputs.digest }}
+  sbom-file:
+    description: "Path to the generated CycloneDX JSON SBOM."
+    value: sbom-${{ inputs.image-name }}.cyclonedx.json
+  sarif-file:
+    description: "Path to the vulnerability scan report (when output-format is sarif)."
+    value: ${{ steps.scan.outputs.sarif }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+    - name: Build image for local scan
+      uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      with:
+        context: ${{ inputs.context }}
+        file: ${{ inputs.dockerfile }}
+        push: false
+        load: true
+        tags: ${{ inputs.image-name }}:scan
+
+    - name: Generate CycloneDX SBOM
+      uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+      with:
+        image: ${{ inputs.image-name }}:scan
+        format: cyclonedx-json
+        output-file: sbom-${{ inputs.image-name }}.cyclonedx.json
+
+    - name: Scan SBOM for vulnerabilities
+      id: scan
+      uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+      with:
+        sbom: sbom-${{ inputs.image-name }}.cyclonedx.json
+        fail-build: ${{ inputs.fail-build }}
+        severity-cutoff: ${{ inputs.severity-cutoff }}
+        output-format: ${{ inputs.output-format }}
+
+    - name: Push image
+      id: push
+      if: inputs.push == 'true'
+      shell: bash
+      env:
+        IMAGE_NAME: ${{ inputs.image-name }}
+        REGISTRY_REPO: ${{ inputs.registry-repo }}
+        IMAGE_TAG: ${{ github.sha }}
+      run: |
+        set -euo pipefail
+        if [[ -z "${REGISTRY_REPO}" ]]; then
+          echo "error: registry-repo is required when push is 'true'" >&2
+          exit 1
+        fi
+        TARGET="${REGISTRY_REPO}/${IMAGE_NAME}:${IMAGE_TAG}"
+        docker tag "${IMAGE_NAME}:scan" "${TARGET}"
+        PUSH_OUTPUT="$(docker push "${TARGET}")"
+        echo "${PUSH_OUTPUT}"
+        DIGEST="$(echo "${PUSH_OUTPUT}" | grep -m1 'digest:' | grep -oE 'sha256:[a-f0-9]+')"
+        echo "digest=${DIGEST}" >> "$GITHUB_OUTPUT"
