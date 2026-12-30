@@ -1,6 +1,6 @@
 {
   "name": "repo-security-gates",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Zero-dependency governance-as-code CLI and GitHub Action for workflow permissions, lockfile CVE floors, provider baselines, and Chrome MV3 archives.",
   "license": "Apache-2.0",
   "type": "module",
