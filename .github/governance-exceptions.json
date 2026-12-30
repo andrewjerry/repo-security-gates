@@ -4,6 +4,11 @@
       "workflow": "release-please.yml",
       "job": "release-please",
       "permissions": ["contents", "pull-requests"]
+    },
+    {
+      "workflow": "publish.yml",
+      "job": "publish",
+      "permissions": ["id-token"]
     }
   ]
 }

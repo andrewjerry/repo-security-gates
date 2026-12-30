@@ -65,3 +65,20 @@ expr: 'github.actor == ''dependabot[bot]'''
   assert.equal(doc.url, "https://example.com/a#b");
   assert.equal(doc.expr, "github.actor == 'dependabot[bot]'");
 });
+
+test("rejects trailing content after document end marker", () => {
+  const single = parseYaml("permissions:\n  contents: read\n...\n# trailing comment\n\n");
+  assert.deepEqual(
+    single.permissions,
+    Object.assign(Object.create(null), { contents: "read" }),
+  );
+
+  assert.throws(
+    () => parseYaml("permissions:\n  contents: read\n...\n---\npermissions: write-all\n"),
+    /Multi-document YAML is not supported/u,
+  );
+  assert.throws(
+    () => parseYaml("permissions:\n  contents: read\n...\nextra: true\n"),
+    /Multi-document YAML is not supported/u,
+  );
+});

@@ -50,6 +50,17 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Validate image-name input
+      shell: bash
+      env:
+        IMAGE_NAME: ${{ inputs.image-name }}
+      run: |
+        set -euo pipefail
+        if [[ ! "${IMAGE_NAME}" =~ ^[a-z0-9._-]+$ ]]; then
+          echo "error: image-name must match ^[a-z0-9._-]+$" >&2
+          exit 1
+        fi
+
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 

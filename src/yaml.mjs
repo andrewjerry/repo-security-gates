@@ -417,5 +417,20 @@ export function parseYaml(text) {
 
   skipDocumentMarker();
   if (pos >= lines.length) return null;
-  return parseBlock(0);
+  const result = parseBlock(0);
+  skipBlanks();
+  if (pos < lines.length && lines[pos].text === "...") {
+    pos += 1;
+    skipBlanks();
+    if (pos < lines.length) {
+      throw new Error(
+        `Multi-document YAML is not supported (unexpected token after "..." at line ${lines[pos].lineNo})`,
+      );
+    }
+  } else if (pos < lines.length) {
+    throw new Error(
+      `Unexpected trailing YAML content at line ${lines[pos].lineNo}: ${lines[pos].text}`,
+    );
+  }
+  return result;
 }

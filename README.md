@@ -1,11 +1,11 @@
 # repo-security-gates
 
 [![CI](https://github.com/andrewjerry/repo-security-gates/actions/workflows/ci.yml/badge.svg)](https://github.com/andrewjerry/repo-security-gates/actions/workflows/ci.yml)
-[![npm version](https://img.shields.io/npm/v/repo-security-gates)](https://www.npmjs.com/package/repo-security-gates)
+[![Release](https://img.shields.io/github/v/release/andrewjerry/repo-security-gates)](https://github.com/andrewjerry/repo-security-gates/releases)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Node 22+](https://img.shields.io/badge/node-22%2B-339933.svg)](https://nodejs.org/)
+[![Node 22+](https://img.shields.io/badge/node-22%2B-339933.svg)](package.json)
 
-Zero-dependency governance-as-code CLI, programmatic library, and composite GitHub Action for enforcing Actions permissions, lockfile CVE version floors, provider security baselines, and Chrome MV3 extension archive checks.
+Zero-dependency governance-as-code CLI, library, and composite GitHub Action for checking workflow permissions, lockfile CVE version floors, provider security baselines, and Chrome MV3 extension archives.
 
 ## Quickstart
 
@@ -14,15 +14,26 @@ npm install repo-security-gates
 ```
 
 ```js
-import { auditWorkflowDirectory, verifyDependencyFloors } from "repo-security-gates";
+import { auditWorkflowDirectory } from "repo-security-gates";
 
 const gov = await auditWorkflowDirectory(".github/workflows", {
-  exceptions: [{ workflow: "release-please.yml", job: "release-please", permissions: ["contents", "pull-requests"] }],
+  exceptions: [
+    {
+      workflow: "release-please.yml",
+      job: "release-please",
+      permissions: ["contents", "pull-requests"],
+    },
+    {
+      workflow: "publish.yml",
+      job: "publish",
+      permissions: ["id-token"],
+    },
+  ],
 });
 console.log("github-governance:", { ok: gov.errors.length === 0, workflowCount: gov.workflowCount });
 ```
 
-Verified output from `npm run quickstart`:
+Output from `npm run quickstart`:
 
 ```text
 github-governance: { ok: true, workflowCount: 3 }
@@ -35,31 +46,24 @@ dependency-floors (fail): {
 }
 ```
 
-CLI subcommands: `github-governance`, `dependency-floors`, `provider-baseline`, and `extension-archive` (run `repo-security-gates --help` for flags). Reusable composite Actions live at `action.yml` and `actions/docker-build-scan-push/action.yml`, and drop-in config templates live in `templates/`.
+CLI subcommands: `github-governance`, `dependency-floors`, `provider-baseline`, and `extension-archive` (run `repo-security-gates --help` for flags). Composite Actions live at `action.yml` and `actions/docker-build-scan-push/action.yml`, and starter policy templates live in `templates/`.
 
-## Scope & Non-Goals
+## What It Checks
 
-**Does**
+- Audits `.github/workflows/*.yml` for top-level `permissions: { contents: read }`, full 40-char SHA-pinned `uses:` refs, `pull_request_target` with checkout, unapproved write permissions (`contents`, `pull-requests`, `actions`, `packages`, `id-token`, `security-events`), and JSON repo-governance policies (including required `recoveryEvidence` unless explicitly waived).
+- Enforces declarative JSON dependency CVE floors, forbidden packages, and expiring exceptions against `package-lock.json` and `pnpm-lock.yaml`, catching silent lockfile downgrades.
+- Checks declarative JSON provider security inventories (HTTPS-only endpoints, timeout ceilings, allowed auth schemes, no plaintext secret literals) and Chrome MV3 extension directories or `.zip` archives (`manifest_version: 3`, no `unsafe-eval` or remote scripts, restricted `host_permissions`, optional pinned extension ID, no disallowed dotfiles or sourcemaps).
 
-- Audit `.github/workflows/*.yml` for top-level `permissions: { contents: read }`, full 40-char SHA-pinned `uses:` refs, `pull_request_target` with checkout, unapproved write permissions, and optional JSON repo-governance policies.
-- Enforce declarative JSON dependency CVE floors, forbidden packages, and expiring exceptions against `package-lock.json` and `pnpm-lock.yaml`, catching silent lockfile downgrades.
-- Verify declarative JSON provider security inventories (HTTPS-only endpoints, timeout ceilings, allowed auth schemes, no plaintext secret literals) and Chrome MV3 extension directories or `.zip` archives (`manifest_version: 3`, no `unsafe-eval`/remote scripts, restricted `host_permissions`, optional pinned extension ID, zero disallowed dotfiles/sourcemaps).
-
-**Does not**
-
-- Call live GitHub, cloud provider, or Chrome Web Store APIs or mutate repository settings, rulesets, or lockfiles.
-- Replace dedicated SCA, SAST, or secret scanners; pair with Grype, Syft, and Gitleaks using the included templates and container scan Action.
-- Support arbitrary YAML anchors/aliases, custom YAML tags, or non-MV3 browser extension formats.
+This tool runs offline against local files and JSON snapshots. It leaves live GitHub, cloud provider, and Chrome Web Store API calls out of scope, and is meant to sit alongside scanners like Grype, Syft, and Gitleaks rather than replace them. The built-in YAML parser (`src/yaml.mjs`) rejects tab indentation, duplicate mapping keys, and multi-document markers so policy entries cannot be shadowed; YAML anchors/aliases, custom tags, and non-MV3 extension manifests are unsupported.
 
 ## Design Notes
 
-- **Zero runtime dependencies:** Uses only Node 22+ stdlib APIs plus a minimal built-in YAML parser (`src/yaml.mjs`) that rejects tab indentation and duplicate mapping keys so policy entries cannot be shadowed.
-- **Fail-closed, parameterized policies:** No org names, hostnames, extension IDs, or workflow exception filenames are hardcoded. Every exception is explicit, narrow, and passed via CLI flags or JSON config.
-- **Self-verifying CI:** `.github/workflows/ci.yml` dogfoods `github-governance` against this repository's own workflows alongside Gitleaks secret scanning and pinned 40-char commit SHAs across all Actions.
+- **Explicit exceptions:** No org names, hostnames, extension IDs, or workflow exception filenames are hardcoded. Every exception is passed via CLI flags or JSON config.
+- **Self-verifying CI:** `.github/workflows/ci.yml` runs `github-governance` against this repository's own workflows alongside Gitleaks and 40-char SHA-pinned Actions.
 
 ## Status
 
-Active v0.x — APIs and JSON policy schemas may shift before v1.0.
+Pre-1.0 (`v0.x`). APIs may change before `v1.0`.
 
 ## License
 

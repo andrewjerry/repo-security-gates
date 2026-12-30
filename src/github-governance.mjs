@@ -79,7 +79,14 @@ export function auditWorkflowDocument(name, document, options = {}) {
     exceptions = [],
     requireShaPins = true,
     allowLocalActions = true,
-    forbiddenWritePermissions = ["contents", "pull-requests"],
+    forbiddenWritePermissions = [
+      "contents",
+      "pull-requests",
+      "actions",
+      "packages",
+      "id-token",
+      "security-events",
+    ],
     requireTopLevelContentsRead = true,
   } = options;
 
@@ -237,7 +244,12 @@ export function parseGovernancePolicy(text) {
   return policy;
 }
 
-export function auditGovernanceState({ policy, state, checkedAt }) {
+export function auditGovernanceState({
+  policy,
+  state,
+  checkedAt,
+  requireRecoveryEvidence = true,
+}) {
   const checkedDate = parseDate(checkedAt, "checkedAt");
   const errors = [];
 
@@ -321,6 +333,8 @@ export function auditGovernanceState({ policy, state, checkedAt }) {
     if (drill.result !== "passed" || drill.discrepancyCount !== 0) {
       errors.push("recovery drill must pass without unresolved discrepancies");
     }
+  } else if (requireRecoveryEvidence) {
+    errors.push("recoveryEvidence is required");
   }
 
   return {

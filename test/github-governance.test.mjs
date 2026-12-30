@@ -229,4 +229,57 @@ test("auditGovernanceState validates parameterized policy and catches drift", ()
   const result = auditGovernanceState({ policy, state: drifted, checkedAt: "2026-10-15" });
   assert.equal(result.ok, false);
   assert.equal(result.errors.length, 3);
+
+  const missingRecovery = structuredClone(compliantState);
+  delete missingRecovery.recoveryEvidence;
+  const missingResult = auditGovernanceState({
+    policy,
+    state: missingRecovery,
+    checkedAt: "2026-10-15",
+  });
+  assert.equal(missingResult.ok, false);
+  assert.ok(missingResult.errors.some((e) => /recoveryEvidence is required/u.test(e)));
+
+  const waivedResult = auditGovernanceState({
+    policy,
+    state: missingRecovery,
+    checkedAt: "2026-10-15",
+    requireRecoveryEvidence: false,
+  });
+  assert.equal(waivedResult.ok, true);
+});
+
+test("rejects expanded default forbidden write permissions without explicit exception", () => {
+  for (const capability of ["actions", "packages", "id-token", "security-events"]) {
+    const doc = {
+      on: { push: { branches: ["main"] } },
+      permissions: { contents: "read", [capability]: "write" },
+      jobs: {
+        verify: {
+          steps: [{ uses: PINNED_CHECKOUT }],
+        },
+      },
+    };
+    const errors = auditWorkflowDocument("ci.yml", doc);
+    assert.ok(
+      errors.some((e) => e.includes(`forbidden top-level ${capability}: write permission`)),
+      `expected top-level ${capability}: write to be rejected`,
+    );
+
+    const jobDoc = {
+      on: { push: { branches: ["main"] } },
+      permissions: { contents: "read" },
+      jobs: {
+        verify: {
+          permissions: { contents: "read", [capability]: "write" },
+          steps: [{ uses: PINNED_CHECKOUT }],
+        },
+      },
+    };
+    const jobErrors = auditWorkflowDocument("ci.yml", jobDoc);
+    assert.ok(
+      jobErrors.some((e) => e.includes(`unapproved ${capability}: write permission`)),
+      `expected job-level ${capability}: write to be rejected`,
+    );
+  }
 });
