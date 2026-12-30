@@ -9,7 +9,7 @@
     ".": "./src/index.mjs"
   },
   "bin": {
-    "repo-security-gates": "./src/cli.mjs"
+    "repo-security-gates": "src/cli.mjs"
   },
   "files": [
     "src/",
