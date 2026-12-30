@@ -24,7 +24,7 @@ test("CLI github-governance dogfoods this repository's own workflows", () => {
   const parsed = JSON.parse(stdout);
   assert.equal(parsed.gate, "github-governance");
   assert.equal(parsed.ok, true);
-  assert.ok(parsed.workflowCount >= 3);
+  assert.ok(parsed.workflowCount >= 2);
   assert.deepEqual(parsed.errors, []);
 });
 

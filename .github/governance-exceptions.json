@@ -1,7 +1,7 @@
 {
   "exceptions": [
     {
-      "workflow": "release-please.yml",
+      "workflow": "publish.yml",
       "job": "release-please",
       "permissions": ["contents", "pull-requests"]
     },
