@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { resolve } from "node:path";
+import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import test from "node:test";
 
 const CLI = resolve(import.meta.dirname, "../src/cli.mjs");
@@ -34,4 +36,16 @@ test("CLI prints usage on --help", () => {
   assert.match(stdout, /dependency-floors/u);
   assert.match(stdout, /provider-baseline/u);
   assert.match(stdout, /extension-archive/u);
+});
+
+test("CLI runs when invoked through a symlinked bin path", () => {
+  const root = mkdtempSync(join(tmpdir(), "rsg-cli-link-"));
+  const linkPath = join(root, "repo-security-gates");
+  try {
+    symlinkSync(CLI, linkPath);
+    const stdout = execFileSync(process.execPath, [linkPath, "--help"], { encoding: "utf8" });
+    assert.match(stdout, /Usage: repo-security-gates/u);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

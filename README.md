@@ -1,7 +1,7 @@
 # repo-security-gates
 
 [![CI](https://github.com/andrewjerry/repo-security-gates/actions/workflows/ci.yml/badge.svg)](https://github.com/andrewjerry/repo-security-gates/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/andrewjerry/repo-security-gates)](https://github.com/andrewjerry/repo-security-gates/releases)
+[![npm](https://img.shields.io/npm/v/repo-security-gates)](https://www.npmjs.com/package/repo-security-gates)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Node 22+](https://img.shields.io/badge/node-22%2B-339933.svg)](package.json)
 
@@ -19,7 +19,7 @@ import { auditWorkflowDirectory } from "repo-security-gates";
 const gov = await auditWorkflowDirectory(".github/workflows", {
   exceptions: [
     {
-      workflow: "release-please.yml",
+      workflow: "publish.yml",
       job: "release-please",
       permissions: ["contents", "pull-requests"],
     },
@@ -36,7 +36,7 @@ console.log("github-governance:", { ok: gov.errors.length === 0, workflowCount: 
 Output from `npm run quickstart`:
 
 ```text
-github-governance: { ok: true, workflowCount: 3 }
+github-governance: { ok: true, workflowCount: 2 }
 dependency-floors (pass): { ok: true, errorCount: 0 }
 dependency-floors (fail): {
   ok: false,

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
+import { realpathSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 import { verifyDependencyFloorsFiles } from "./dependency-floors.mjs";
 import { verifyExtensionArchive } from "./extension-archive.mjs";
@@ -195,7 +196,18 @@ export async function main(argv = process.argv.slice(2)) {
   return output.ok ? 0 : 1;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+function isDirectEntry() {
+  if (!process.argv[1]) {
+    return false;
+  }
+  try {
+    return realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isDirectEntry()) {
   main()
     .then((code) => {
       process.exitCode = code;
