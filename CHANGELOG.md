@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/andrewjerry/repo-security-gates/compare/v0.1.0...v0.1.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* resolve symlink CLI entry and update workflow docs ([6d33454](https://github.com/andrewjerry/repo-security-gates/commit/6d334544256db21471680d4632462d3ce018b1fd))
+
 ## 0.1.0 (2026-12-30)
 
 
