@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/andrewjerry/repo-security-gates/compare/v0.1.2...v0.1.3) (2026-12-31)
+
+
+### Bug Fixes
+
+* **docker-action:** default Grype scan to only-fixed vulnerabilities and cache DB ([ae87984](https://github.com/andrewjerry/repo-security-gates/commit/ae87984ece234c81dc2172bb82fb107b6a2dc820))
+
 ## [0.1.2](https://github.com/andrewjerry/repo-security-gates/compare/v0.1.1...v0.1.2) (2026-12-31)
 
 
