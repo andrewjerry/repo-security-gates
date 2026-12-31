@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/andrewjerry/repo-security-gates/compare/v0.1.1...v0.1.2) (2026-12-31)
+
+
+### Features
+
+* add Marketplace branding, GHCR attestations, and pages/attestations governance checks ([d8ebaae](https://github.com/andrewjerry/repo-security-gates/commit/d8ebaae9253704746804dc094e5b4ba723f85232))
+
 ## [0.1.1](https://github.com/andrewjerry/repo-security-gates/compare/v0.1.0...v0.1.1) (2026-12-31)
 
 
