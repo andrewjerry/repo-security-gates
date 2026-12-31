@@ -53,6 +53,14 @@ inputs:
     description: "Grype report output format (sarif, json, table)."
     required: false
     default: "sarif"
+  only-fixed:
+    description: "Only fail on vulnerabilities that have a known fix available."
+    required: false
+    default: "true"
+  cache-db:
+    description: "Cache the Grype vulnerability database between runs."
+    required: false
+    default: "true"
 
 outputs:
   digest:
@@ -107,6 +115,8 @@ runs:
         fail-build: ${{ inputs.fail-build }}
         severity-cutoff: ${{ inputs.severity-cutoff }}
         output-format: ${{ inputs.output-format }}
+        only-fixed: ${{ inputs.only-fixed }}
+        cache-db: ${{ inputs.cache-db }}
 
     - name: Push image
       id: push
