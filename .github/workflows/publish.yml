@@ -31,6 +31,18 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
+      - name: Checkout for floating major tag
+        if: steps.release.outputs.release_created == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Update floating v0 tag
+        if: steps.release.outputs.release_created == 'true'
+        run: |
+          git tag -f v0 "${{ steps.release.outputs.tag_name }}"
+          git push origin refs/tags/v0 --force
+
   publish:
     needs: release-please
     if: ${{ always() && ((github.event_name == 'push' && needs.release-please.result == 'success' && needs.release-please.outputs.release_created == 'true') || (github.event_name == 'workflow_dispatch' && inputs.tag != '')) }}

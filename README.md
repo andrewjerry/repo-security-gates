@@ -48,6 +48,16 @@ dependency-floors (fail): {
 
 CLI subcommands: `github-governance`, `dependency-floors`, `provider-baseline`, and `extension-archive` (run `repo-security-gates --help` for flags). Composite Actions live at `action.yml` and `actions/docker-build-scan-push/action.yml`, and starter policy templates live in `templates/`.
 
+GitHub Actions usage (pin a 40-char commit SHA in production):
+
+```yaml
+- name: Verify workflow governance
+  uses: andrewjerry/repo-security-gates@v0
+  with:
+    command: github-governance
+    args: --workflows-dir .github/workflows --config .github/governance-exceptions.json
+```
+
 ## What It Checks
 
 - Audits `.github/workflows/*.yml` for top-level `permissions: { contents: read }`, full 40-char SHA-pinned `uses:` refs, `pull_request_target` with checkout, unapproved write permissions (`contents`, `pull-requests`, `actions`, `packages`, `id-token`, `security-events`), and JSON repo-governance policies (including required `recoveryEvidence` unless explicitly waived).

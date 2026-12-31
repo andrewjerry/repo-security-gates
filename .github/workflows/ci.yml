@@ -33,7 +33,15 @@ jobs:
         run: npm test
 
       - name: Dogfood github-governance gate
-        run: node ./src/cli.mjs github-governance --workflows-dir .github/workflows --config .github/governance-exceptions.json
+        uses: ./
+        with:
+          command: github-governance
+          args: --workflows-dir .github/workflows --config .github/governance-exceptions.json
+
+      - name: Smoke test composite action with empty args
+        uses: ./
+        with:
+          command: --help
 
       - name: Run quickstart example
         run: npm run quickstart

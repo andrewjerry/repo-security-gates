@@ -86,6 +86,8 @@ export function auditWorkflowDocument(name, document, options = {}) {
       "packages",
       "id-token",
       "security-events",
+      "pages",
+      "attestations",
     ],
     requireTopLevelContentsRead = true,
   } = options;

@@ -250,7 +250,7 @@ test("auditGovernanceState validates parameterized policy and catches drift", ()
 });
 
 test("rejects expanded default forbidden write permissions without explicit exception", () => {
-  for (const capability of ["actions", "packages", "id-token", "security-events"]) {
+  for (const capability of ["actions", "packages", "id-token", "security-events", "pages", "attestations"]) {
     const doc = {
       on: { push: { branches: ["main"] } },
       permissions: { contents: "read", [capability]: "write" },

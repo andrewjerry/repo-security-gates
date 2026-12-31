@@ -1,8 +1,12 @@
 name: Repo Security Gates
+author: Andrew Jerry
 description: >
   Runs zero-dependency governance-as-code checks (GitHub Actions workflow
   governance, dependency CVE floors, provider security baselines, or Chrome
   MV3 extension archive verification).
+branding:
+  icon: shield
+  color: blue
 
 inputs:
   command:
@@ -33,5 +37,9 @@ runs:
         GATE_ARGS: ${{ inputs.args }}
       run: |
         set -euo pipefail
-        read -r -a parsed_args <<< "${GATE_ARGS}"
-        node "${{ github.action_path }}/src/cli.mjs" "${GATE_COMMAND}" "${parsed_args[@]}"
+        if [[ -n "${GATE_ARGS}" ]]; then
+          read -r -a parsed_args <<< "${GATE_ARGS}"
+          node "${{ github.action_path }}/src/cli.mjs" "${GATE_COMMAND}" "${parsed_args[@]}"
+        else
+          node "${{ github.action_path }}/src/cli.mjs" "${GATE_COMMAND}"
+        fi
