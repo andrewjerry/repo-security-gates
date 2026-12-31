@@ -3,12 +3,32 @@
     {
       "workflow": "publish.yml",
       "job": "release-please",
-      "permissions": ["contents", "pull-requests"]
+      "permissions": [
+        "contents",
+        "pull-requests"
+      ]
     },
     {
       "workflow": "publish.yml",
       "job": "publish",
-      "permissions": ["id-token"]
+      "permissions": [
+        "id-token"
+      ]
+    },
+    {
+      "workflow": "scorecard.yml",
+      "job": "analysis",
+      "permissions": [
+        "security-events",
+        "id-token"
+      ]
+    },
+    {
+      "workflow": "codeql.yml",
+      "job": "analyze",
+      "permissions": [
+        "security-events"
+      ]
     }
   ]
 }
